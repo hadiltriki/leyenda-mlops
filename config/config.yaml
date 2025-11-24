@@ -1,0 +1,87 @@
+# Configuration générale du projet Leyenda MLOps
+
+project:
+  name: leyenda-mlops
+  version: 1.0.0
+  description: "Système MLOps pour traitement d'images"
+
+# Chemins des données
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  test_dir: data/test
+  
+# Prétraitement
+preprocessing:
+  img_size: 224
+  batch_size: 32
+  validation_split: 0.2
+  seed: 42
+
+# Modèle Classification
+classification:
+  model_name: EfficientNetB0
+  input_shape: [224, 224, 3]
+  num_classes: 2
+  weights: imagenet
+  freeze_base: true
+  learning_rate: 0.001
+  epochs: 20
+  early_stopping_patience: 5
+  save_path: models/classification/best_model.h5
+
+# Modèle Denoising
+denoising:
+  model_name: EfficientDeepCAE
+  input_shape: [128, 128, 3]
+  architecture: 3-level  # 3 niveaux encodeur-décodeur
+  noise_types:
+    - gaussian
+    - salt_pepper
+    - poisson
+  learning_rate: 0.0005
+  epochs: 20
+  batch_size: 24
+  save_path: models/denoising/best_model.h5
+
+# Modèle Captioning
+captioning:
+  encoder: EfficientNetB0
+  decoder: LSTM
+  attention: Bahdanau
+  vocab_size: 10000
+  embedding_dim: 512
+  lstm_units: 1024
+  dropout: 0.3
+  recurrent_dropout: 0.3
+  learning_rate: 0.0005
+  epochs: 20
+  max_caption_length: 50
+  save_path: models/captioning/best_model.h5
+
+# MLflow
+mlflow:
+  tracking_uri: http://localhost:5000
+  experiment_name: leyenda-mlops
+  artifact_location: mlruns
+
+# DVC
+dvc:
+  remote_name: local
+  remote_url: /tmp/dvc-storage
+
+# API
+api:
+  host: 0.0.0.0
+  port: 8000
+  reload: true
+  workers: 4
+  log_level: info
+
+# Monitoring
+monitoring:
+  prometheus_port: 9090
+  grafana_port: 3000
+  enable_drift_detection: true
+  drift_threshold: 0.3
+ 
